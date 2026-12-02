@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>장서관리론 기말 100제</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Myeongjo:wght@700;800&display=swap">
+<style>
+/* Layout: one centered study column; each question is an index card from a card catalogue, labelled like a call number. */
+:root{
+  --bg:#f2f4ef; --surface:#ffffff; --surface-2:#f7f9f5; --ink:#1b2420; --muted:#5a6a61; --line:#d5ddd4;
+  --accent:#1e5a42; --on-accent:#ffffff; --accent-soft:#e2ede6;
+  --good:#1d7a4b; --good-soft:#e0f2e7; --bad:#b2362c; --bad-soft:#f8e3df; --warn:#94660f; --warn-soft:#f8eed9;
+  --f-display:"Nanum Myeongjo","Noto Serif KR","Apple SD Gothic Neo",serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"Consolas",monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111613; --surface:#19201c; --surface-2:#1e2622; --ink:#e5ebe6; --muted:#9aa89f; --line:#2d3731;
+  --accent:#72c59f; --on-accent:#0e1f17; --accent-soft:#1d362a;
+  --good:#5fc68f; --good-soft:#17342a; --bad:#ef8076; --bad-soft:#3b1f1c; --warn:#e3b65f; --warn-soft:#362b16; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#111613; --surface:#19201c; --surface-2:#1e2622; --ink:#e5ebe6; --muted:#9aa89f; --line:#2d3731;
+  --accent:#72c59f; --on-accent:#0e1f17; --accent-soft:#1d362a;
+  --good:#5fc68f; --good-soft:#17342a; --bad:#ef8076; --bad-soft:#3b1f1c; --warn:#e3b65f; --warn-soft:#362b16; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+#app{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.3}
+h1{font-size:clamp(1.9rem,5vw,2.5rem);font-weight:800}
+h2{font-size:1.35rem;font-weight:800}
+p{margin:0}
+.muted{color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 16px;font-weight:600;font-size:.95rem}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted);padding-inline:8px}
+.btn.ghost:hover{color:var(--ink)}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spread{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+
+/* home */
+.hero{display:flex;flex-direction:column;gap:12px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.chapters{grid-template-columns:1fr}}
+.chap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.chap:hover{border-color:var(--accent)}
+.chap .num{font-family:var(--f-mono);font-size:.8rem;color:var(--accent)}
+.chap strong{font-size:1.02rem}
+.chap .topics{font-size:.85rem;color:var(--muted);line-height:1.5}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.check{display:flex;gap:8px;align-items:center;font-size:.92rem;color:var(--muted)}
+.check input{accent-color:var(--accent);width:18px;height:18px}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+
+/* quiz */
+.topbar{display:flex;flex-direction:column;gap:10px}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(0,0,0,.35);
+  padding:22px 22px 24px;display:flex;flex-direction:column;gap:18px;position:relative}
+.card::before{content:"";position:absolute;left:0;right:0;top:56px;border-top:1px solid var(--bad);opacity:.35}
+.card .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:22px}
+.callno{font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+.qtext{font-size:1.12rem;font-weight:500;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+.blank{display:inline-block;min-width:4.5em;border-bottom:2px solid var(--accent);margin:0 2px;height:1.1em;vertical-align:-2px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:12px 14px;line-height:1.5}
+.opt:hover{border-color:var(--accent)}
+.opt .k{font-family:var(--f-mono);font-weight:600;color:var(--muted);min-width:1.4em}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt[aria-pressed="true"] .k{color:var(--accent)}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ox .opt{justify-content:center;font-family:var(--f-display);font-size:2rem;font-weight:800;padding:14px}
+.textans{width:100%;font:inherit;font-size:1.05rem;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink)}
+.textans:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.hint{font-size:.85rem;color:var(--muted)}
+.nav{display:flex;justify-content:space-between;gap:10px}
+details.pal{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+details.pal summary{cursor:pointer;font-weight:600;font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin-top:12px}
+.grid button{font-family:var(--f-mono);font-size:.8rem;padding:6px 0;border-radius:6px;border:1px solid var(--line);background:var(--surface-2)}
+.grid button.done{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.grid button.cur{outline:2px solid var(--accent);outline-offset:1px}
+.opt:disabled{cursor:default}
+.opt:disabled:hover{border-color:var(--line)}
+.opt.right,.opt.right:disabled:hover{border-color:var(--good);background:var(--good-soft);color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+.opt.right .k{color:var(--good)}
+.opt.wrongpick,.opt.wrongpick:disabled:hover{border-color:var(--bad);background:var(--bad-soft);color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.opt.wrongpick .k{color:var(--bad)}
+.textans.good{border-color:var(--good);color:var(--good)} .textans.bad{border-color:var(--bad);color:var(--bad)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:14px}
+.hintbox{width:100%;background:var(--warn-soft);border:1px solid var(--warn);border-radius:10px;padding:10px 14px;font-size:.95rem;line-height:1.6}
+.hintbox b{color:var(--warn);margin-right:6px}
+.feedback{border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--good);background:var(--good-soft)}
+.feedback.bad{border-color:var(--bad);background:var(--bad-soft)}
+.feedback strong{font-size:1.05rem;color:var(--good)} .feedback.bad strong{color:var(--bad)}
+.feedback .expl{background:var(--surface)}
+.grid button.ok{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.grid button.ng{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.banner{border:1px solid var(--warn);background:var(--warn-soft);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+
+/* results */
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.score .big{font-family:var(--f-display);font-size:3.4rem;font-weight:800;line-height:1}
+.chrows{display:flex;flex-direction:column;gap:10px}
+.chrow{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:4px 12px;align-items:center;font-size:.92rem}
+.chrow .bar{grid-column:1 / -1;height:8px}
+.chrow .bar>i{background:var(--good)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px;font-size:.88rem;font-weight:600}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.items{display:flex;flex-direction:column;gap:12px}
+.item{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--good);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.item.wrong{border-left-color:var(--bad)}
+.item .qtext{font-size:1rem}
+.ans{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:.93rem}
+.ans dt{color:var(--muted)}
+.ans dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.ans dd.bad{color:var(--bad)} .ans dd.good{color:var(--good)}
+.olist{display:flex;flex-direction:column;gap:4px;font-size:.9rem;margin:0;padding:0;list-style:none}
+.olist li{padding:4px 10px;border-radius:6px}
+.olist li.right{background:var(--good-soft);color:var(--good);font-weight:600}
+.olist li.picked{background:var(--bad-soft);color:var(--bad);text-decoration:line-through}
+.expl{background:var(--surface-2);border-radius:8px;padding:10px 12px;font-size:.92rem;line-height:1.6}
+.expl b{color:var(--accent)}
+.empty{text-align:center;padding:32px 16px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+
+<script>
+const CH = {
+  6:{name:'자료선택론과 쟁점',topics:'선택론의 진화 · 가치론과 요구론 · 자료선정의 원칙과 쟁점'},
+  7:{name:'인쇄(아날로그)자료 개발',topics:'계약과 주문방식 · 자료예산 배정 · 장서구성과 장서수준'},
+  8:{name:'전자(디지털)자료 개발',topics:'전자잡지 가격모형·계약·컨소시엄 · 오픈액세스와 리포지터리'},
+  10:{name:'장서평가와 제적·폐기',topics:'장서평가 과정 · 장서중심/이용중심 평가 · 폐기 저해요인과 기준'}
+};
+const TYPE = {mc:'객관식',ox:'O/X',blank:'빈칸 채우기',short:'단답형'};
+const B = '( ____ )';
+
+const QS = [
+/* ───────── 6장 자료선택론과 쟁점 ───────── */
+{c:6,t:'mc',q:"자료선택론의 진화 과정 중 '요구론 계보'를 대표하며, 경제학의 기본법칙을 원용하여 체계화한 선택론은?",o:['독서론','교양서 중심설','수요공급설','문화기능론'],a:2,e:"수요공급설은 경제학의 '수요공급법칙'을 원용해 체계화한 요구론 계보의 대표 선택론. 수요를 조사한 뒤 자료를 선택·제공한다."},
+{c:6,t:'blank',q:`수요공급설의 수요표출지수 = (현재적 요구 + 잠재적 요구) × ${B}`,a:['주제 가치','주제가치'],e:"실제 요구가치인 '주제 가치'를 곱한 수요표출지수를 진정한 요구로 보고, 선택할 자료량의 결정요인으로 삼았다."},
+{c:6,t:'mc',q:"수요공급설의 한계로 옳은 것은?",o:['이용자 요구를 전혀 고려하지 않았다','요구가치 측정방법을 제시하지 못하고 단순한 요구량 측정에 그쳤다','사서의 주관적 가치판단에만 의존했다','도서관 목적을 지나치게 강조했다'],a:1,e:"요구 계량화의 필요성을 언급하는 데 그쳤고, 요구가치 측정방법은 제시하지 못한 채 단순 요구량 측정에 머물렀다."},
+{c:6,t:'mc',q:"교양서 중심설에 대한 설명으로 옳은 것은?",o:['요구론 계보를 대표한다',"독서의 보편적 목적을 '교양습득과 인격함양'에 두는 교육적 입장이다",'선택자를 둘러싼 환경(풍토)을 분석해 선택에 반영한다','경제학의 수요공급법칙을 원용했다'],a:1,e:"교양서 중심설은 독서론과 발상은 비슷하지만 교육적 입장을 취하며, 고전·철학·종교·역사지리 등 교양서 중심으로 선택한다. 가치론 계보를 대표한다."},
+{c:6,t:'short',q:"19세기 말 등장하여 도서관의 궁극적 목적을 '문화기능'에 두고, 전달매체의 문헌적 가치를 준거로 삼은 가치지향적 선택론은?",a:['문화기능론','문화목적론'],e:"문화기능론(문화목적론). 플레처, 버틀러가 대표 인물."},
+{c:6,t:'mc',q:"문화를 오락·실용·교육의 합집합으로 간주하고, 가장 가치 있는 문화수단을 모든 사회계층에게 제공하기 위한 '장서구성론'을 전개한 대학 사서는?",o:['버틀러','플레처','웰라드','맥콜빈'],a:1,e:"플레처. 시카고대 교수 버틀러는 개인적 생활·인간적 향상·사회적 진보를 고려한 도서 선택을 제안했다."},
+{c:6,t:'short',q:"시카고 학파의 독서연구를 응용하여 최초로 종합선택론인 '도서관 목적론'을 제시한 영국계 미국인 대학교수는?",a:['웰라드'],e:"웰라드(1901-1987). 도서관 목적을 자료선택론의 향방을 결정하는 요인으로 보았다."},
+{c:6,t:'mc',q:"도서관 목적론에서 제시한 '도서관 서비스 제공의 3대 요소'가 아닌 것은?",o:['도서','독자(이용자, 지역사회)','도서공급자(도서관, 서점)','사서의 전문성'],a:3,e:"3대 요소는 도서, 독자, 도서공급자. 도서와 독자를 대등한 관계로 설정하여 도서관 목적에 통합했다."},
+{c:6,t:'ox',q:"도서선택 풍토론은 선택자의 의식·판단·행동에 영향을 미치는 풍토를 분석하는 이론으로, 개념이 명확하여 오늘날까지 주류 선택론으로 자리 잡았다.",a:'X',e:"1955년 자료선택 현장이 보이지 않는 압력에 좌우된다는 보고에서 출발했으나, 개념이 불명확하여 소멸했다."},
+{c:6,t:'blank',q:`가치론에서 말하는 가치에는 자료에 수록된 정보와 주제 가치 등의 '${B} 가치'와, 독자지향적 가치를 포괄하는 '요구 가치'가 있다.`,a:['문헌적','문헌'],e:"문헌적 가치와 요구 가치. 가치론은 독자지향적 가치나 도서관 목적 가치의 평가 기준·방법을 명시하지 못해 기반이 약해졌다."},
+{c:6,t:'short',q:"요구를 '표현된 요구'와 '표현되지 않은 요구'로 나누고 둘 다 고려해야 한다고 본, 요구론의 대표 인물은?",a:['맥콜빈','McColvin'],e:"맥콜빈. 요구론은 현재적 요구를 최대한 반영하는 요구지향 이론이다."},
+{c:6,t:'mc',q:"요구론이 대다수 공공도서관에 부합하는 선택론으로 여겨지는 이유로 가장 적절한 것은?",o:['공공도서관은 학술연구 지원이 주 목적이기 때문','세금으로 운영되므로 주민의 요구할 권리와 도서관의 제공 의무가 공존하는 민주주의적 선택론이기 때문','사서가 모든 주제의 가치를 평가할 수 있기 때문','양서를 선택해 후세에 전수해야 하기 때문'],a:1,e:"담세주체인 지역주민은 요구할 권리, 도서관은 제공할 의무가 있다. 권리와 의무가 공존하는 민주주의적 선택론."},
+{c:6,t:'blank',q:`헤겔 변증법의 기본구조는 정립(Thesis) – ${B}(Antithesis) – 종합(Synthesis)이다.`,a:['반정립','반'],e:"정-반-합. 가치론과 요구론은 '정-반-합-반'의 반복을 거치며 균형에 도달해 왔다."},
+{c:6,t:'mc',q:"19세기 중반 등장한 근대 공공도서관의 이념적 지주가 아닌 것은?",o:['공비운영','무료제공','만인공개','회원제 운영'],a:3,e:"공비운영·무료제공·만인공개. 1차적 목적은 사회개량과 대중교육이었고, 가치지향적 선택론이 지배했다."},
+{c:6,t:'mc',q:"다음 중 '가치론의 한계'에 해당하지 않는 것은?",o:['가치 판단기준이 모호해 선택자 주관이 개입될 여지가 많다','이용집단의 차별화 및 엘리트 의식을 조장한다','현재적 요구의 지역적·계층적·연령적 편향으로 대표성 문제가 생긴다','모든 주제도서의 가치를 평가할 수 있는 사서는 존재하지 않는다'],a:2,e:"③은 요구론의 한계(현재적 요구의 편향성)."},
+{c:6,t:'mc',q:"다음 중 '요구론의 한계'에 해당하지 않는 것은?",o:["이용 가능한 도서가 '규모의 경제'에 의해 형성·지배된다는 사실을 간과한다",'베스트셀러 등 일시적 요구로 장서가 저질화될 수 있다','요구지향 선택을 무제한 허용하면 자료선택 전문가로서 사서의 존재 이유가 없어진다','연간 출판량을 감안하면 문헌적 가치 기준 선택에 한계가 있다'],a:3,e:"④는 가치론의 한계."},
+{c:6,t:'short',q:"요구론의 최대 상징으로 꼽히는 '레크리에이션 긍정론'을 주장한 인물은?",a:['하본'],e:"하본. 슈워츠의 이용자 요구 용인론, 당대의 소설 관용론과 함께 요구를 중시하는 흐름을 만들었다."},
+{c:6,t:'mc',q:"로덴의 '주변 장서론'에 대한 설명으로 옳은 것은?",o:['공리주의 원리와 인문주의 원리의 균형을 유지한다','가치기준을 적용한 핵심장서에 요구기반 주변장서를 연륜식으로 배치한다','가치론과 요구론이 각각 충실해지는 이원론적 과정이다','대다수 직원이 가치론과 요구론의 중간적 입장을 취한다'],a:1,e:"①웰라드의 장서균형론, ③헤인즈, ④피스크."},
+{c:6,t:'blank',q:`웰라드의 장서균형론은 모든 고객의 현재적 요구·관심·능력에 의해 표현되는 ${B} 원리와, 문헌적 기준에 기초한 인문주의 원리의 균형을 유지하는 것이다.`,a:['공리주의'],e:"공리주의 원리(요구) ↔ 인문주의 원리(가치)의 균형."},
+{c:6,t:'short',q:"대다수 직원이 가치론과 요구론의 중간적 입장을 취했다는 사실을 발견하고, 당시 선택론을 '균형관계론'으로 표현한 사람은?",a:['피스크','Fiske'],e:"피스크."},
+{c:6,t:'blank',q:`어떤 선택론을 우선하든 중시해야 할 자료선정의 공리는 '적시에 적서를 ${B}에게 제공하는 것'이다.`,a:['적자'],e:"적시·적서·적자. 다나·드러리의 'Right book to the right person at the right time'."},
+{c:6,t:'ox',q:"자료선정 원칙상 모든 도서관은 양장본보다 지장본을 우선 선정한다.",a:'X',e:"지장본보다 양장본을 우선 선정한다. 단 절판·미공간·희귀서·고서처럼 입수가 어려운 자료는 영인·복사본·디지털 버전을 불문하고 최대한 수집한다."},
+{c:6,t:'mc',q:"자료선정의 기본 원칙으로 옳지 않은 것은?",o:['신간자료(개정판, 증보판 등)를 우선 선정한다','번역서는 주제별 전공자가 번역한 것을 선정한다','교과서는 적극적으로 수집하여 핵심장서로 삼는다','외국 학위논문은 선진국 박사논문을 중심으로 선정한다'],a:2,e:"교과서는 가능하면 제외한다. 보충자료로 필요하거나 개설 전공 교재 구입을 결정한 경우에만 수집."},
+{c:6,t:'mc',q:"자료선정 쟁점 사례와 그 유형의 연결이 옳은 것은?",o:['마광수 <즐거운 사라> – 역사 왜곡 시비','신은미 <재미동포 아줌마 북한에 가다> – 이념(종북) 프레임 논쟁','허영철 <나는 공산주의자다> – 외설 논란','광역대표도서관 희망도서 반려 – 이념 프레임 논쟁'],a:1,e:"즐거운 사라 = 외설 논란, 허영철 = 역사 왜곡(호도) 시비, 희망도서 반려 = 정치 사유."},
+{c:6,t:'short',q:"도서관이 정부의 검열·통제와 사회적 간섭으로부터 자유롭기 위해 자료선정과 개발의 근거로 삼아야 하는 '성문화된' 문서는?",a:['장서개발정책','장서정책','장서관리정책','장서개발정책서'],e:"성문화된 장서(개발)정책. 정책문서 부재, 수서계획과 장서정책의 혼동, 형식적 자료선정위원회 운영 등이 개선되지 않으면 도전과 비판이 계속된다."},
+{c:6,t:'mc',q:"\"도서관인은 도서관 서비스를 제공함에 있어서 자신의 편견을 배제하고 정보 접근을 저해하는 일체의 검열에 반대한다\"는 문장의 출처는?",o:['IFLA-UNESCO 공공도서관선언(2022)','한국도서관협회 도서관인 윤리선언(2019)','미국도서관협회 도서관권리선언(2019)','랑가나단 도서관학 5법칙'],a:1,e:"한국도서관협회 「도서관인 윤리선언」(2019). IFLA-UNESCO 선언은 '어떠한 형태의 이념적·정치적·종교적 검열이나 상업적 압력의 대상이 되어서는 안 된다'."},
+{c:6,t:'ox',q:"사서의 개인적 신념과 공인·전문가로서의 의무가 충돌할 때는 개인적 신념을 우선한다.",a:'X',e:"공인·전문가의 의무가 우선한다."},
+{c:6,t:'mc',q:"랑가나단의 도서관학 5법칙에 해당하지 않는 것은?",o:['책은 이용하기 위한 것이다','모든 책에, 그 책의 독자를','독자의 시간을 아껴라','도서관은 지역사회의 기억 저장소이다'],a:3,e:"나머지 두 법칙은 '책은 모든 사람을 위한 것', '도서관은 성장하는 유기체이다'."},
+{c:6,t:'mc',q:"선택의 핵심 원리 중 '자료의 가치'에서, 독자와 관계없이 저자의 저술 목적과 내용의 높은 수준으로 평가받는 가치는?",o:['본질적 가치','상대적 가치','제도적 가치','요구 가치'],a:0,e:"상대적 가치 = 독자의 독서목적·요구에 따라 달라지는 가치, 제도적 가치 = 기존 장서 및 지역 내 다른 장서와의 관계에서 고려."},
+{c:6,t:'blank',q:`선택의 핵심 원리 중 시간적 요소는 'Just-in-Case vs. Just-in-${B}'로 표현된다.`,a:['Time','타임'],e:"Just-in-Time. 온라인 환경에서는 자료 자체보다 접근방식의 선택이 더 중요하다."},
+{c:6,t:'mc',q:"주제별 선택 기준의 연결로 옳지 않은 것은?",o:['인문학 – 권위, 정확성, 중립성','사회과학 – 객관성, 학문적 포괄성','기술과학 – 예술성, 물리적 특징','자연과학 – 전문서/대중서 비율, 서지도구 중시'],a:2,e:"기술과학 = 최신성, 특허, 기술보고서 중시. 예술성·물리적 특징은 예술 분야 기준."},
+{c:6,t:'blank',q:`듀이의 자료선택 원칙: "가장 좋은 읽을거리를, 가장 많은 이용자에게, ${B}으로"`,a:['최소한의 비용','최소비용','최소한의비용'],e:"The Best Reading – For the Largest Number – At the Least Cost."},
+
+/* ───────── 7장 인쇄(아날로그)자료 개발 ───────── */
+{c:7,t:'mc',q:"'수서'의 업무 범위에 포함되지 않는 것은?",o:['구입·기증·교환·라이선싱을 통한 정보자료 입수','정보자료의 검수와 등록','자료구입예산 집행 및 미착자료 관리','이용자 대상 정보활용교육'],a:3,e:"수서는 필요한 정보자료를 신속·정확·경제적으로 확보하는 업무로, 입수·검수·등록·예산집행·미착관리·장서통계 유지 등을 포함한다."},
+{c:7,t:'mc',q:"2018 회계연도 국공립대학도서관협의회 51개관의 자료유형별 구입:수증 비율에서 '수증'이 구입보다 높은 유형은?",o:['국내서(도서)','국외서(도서)','국내 연속간행물','국외 연속간행물'],a:2,e:"국내 연속간행물 구입 30.8 : 수증 69.2. 국내서 70.4:29.6, 국외 연속간행물 78.8:21.2."},
+{c:7,t:'mc',q:"외국도서를 '대행구입'할 때의 장점으로 옳은 것은?",o:['예산 절감 효과','자료 입수기간이 상대적으로 짧음','거래처 단순화로 서류업무 감소','출판 관련 지식과 노하우 축적'],a:2,e:"①②④는 직접구입의 장점. 대행구입은 수수료 등 예산 부담, 입수기간 증가, 납품률 저조가 단점."},
+{c:7,t:'mc',q:"도서관 자료(단행본·학술지) 구입 과정의 순서로 옳은 것은?",o:['자료요구 → 서지확인(서지탐색) → 주문 → 입수 및 회계처리','서지확인 → 자료요구 → 주문 → 입수 및 회계처리','자료요구 → 주문 → 서지확인 → 입수 및 회계처리','주문 → 자료요구 → 입수 → 서지확인'],a:0,e:"자료요구 단계 → 서지확인·서지탐색 단계 → 주문 단계 → 입수 및 회계처리 단계."},
+{c:7,t:'blank',q:`일본 서양서수입협회의 미착 사유 분석 결과, 우편사고가 ${B}%로 가장 많았다. (출판사 책임 8%, 서점 책임 5%)`,a:['87'],e:"우편사고 87%. 미착자료는 지불확인서 사본을 첨부해 납품을 요청하고, 불가능하면 손비 처리할 제도적 장치가 필요하다."},
+{c:7,t:'ox',q:"지방자치단체의 계약은 '수의계약'이 원칙이며, 경쟁입찰은 예외적으로만 허용된다.",a:'X',e:"지자체 계약은 '일반 경쟁입찰'이 원칙. 희망도서 등 신속한 입수가 필요할 때 수의계약과 입찰계약을 병행한다."},
+{c:7,t:'blank',q:`「지방자치단체 수의계약 운영요령」상 추정가격이 ${B}원 이하일 때는 1인 견적서 제출로도 수의계약이 가능하다. (5천만 원 이하는 견적서 2인 이상)`,a:['2천만','2000만','이천만','20000000'],e:"2천만 원 이하 = 1인 견적, 5천만 원 이하 = 2인 이상 견적."},
+{c:7,t:'mc',q:"경쟁입찰계약의 단점으로 옳은 것은?",o:['공개 경쟁의 제한 및 악용 가능성','외압에 의한 바람직하지 않은 업체와의 계약 우려','계약기간 장기화로 신간 입수 지연(통상 2-3개월)','구입절차가 간소하다'],a:2,e:"①②는 수의계약의 단점, ④는 수의계약의 장점."},
+{c:7,t:'short',q:"예정가격의 일정비율(통상 90%)을 상회하는 입찰자 중 최저가를 제시한 업체를 낙찰자로 선정하는 방식은?",a:['제한적 최저가 낙찰제','제한적최저가낙찰제','제한적 최저가','제한적 최저가낙찰제'],e:"제한적 최저가 낙찰제."},
+{c:7,t:'mc',q:"구입할 자료가 많아 특정 업체가 총량을 공급할 수 없을 때, 예정가격 이하로 입찰한 업체 중 최저가 순으로 수요물량에 도달할 때까지 낙찰자를 결정하는 방식은?",o:['적격심사 낙찰제','종합 낙찰제','희망수량 낙찰제','협상계약'],a:2,e:"희망수량 낙찰제(입찰제)."},
+{c:7,t:'blank',q:`협상계약은 제안서 총점을 입찰업체 기술능력 ${B}점, 입찰가 20점으로 합산하여 기술경쟁을 더 중시한다.`,a:['80'],e:"기술능력 80 + 입찰가 20. 기술능력에 비중을 더 둔다는 점이 적격심사와 다르다. 도서관이 범용하는 방법은 최저가낙찰제와 협상계약."},
+{c:7,t:'mc',q:"'연간총액 단가계약'의 장점으로 옳은 것은?",o:['구입할 때마다 계약업체를 선정하여 문호를 개방한다','계약 업무가 연 1회로 단축되어 행정낭비를 최소화한다','여러 업체의 참여를 유도해 계약의 투명성을 확보한다','고가·외국서·회색문헌의 납품 실적이 높다'],a:1,e:"①③은 건별 단가계약의 장점. 연간총액 단가가 낮으면 고가·외국서·회색문헌 납품 실적이 저조한 것이 단점."},
+{c:7,t:'short',q:"국내에서 범용되는 '도서관 통제형' 주문방식으로, 도서관 주도로 구입목록을 작성하여 서점(출판사)에 발주하는 방식은?",a:['확정주문','확정 주문','firm order','individual order','개별주문'],e:"확정주문(firm order / individual order). 가장 합리적이지만 시간이 많이 걸린다."},
+{c:7,t:'mc',q:"계속주문(standing order)에 대한 설명으로 옳은 것은?",o:['벤더가 장서프로파일에 맞는 신간을 보내고, 부적합 자료는 반납할 수 있다','도서관과 벤더가 특정 주제분야 납품계약을 맺고, 도서관이 변경·중단할 때까지 주기적으로 공급된다','도서관이 매번 구입목록을 작성해 발주한다','출판사와 직접 라이선스 계약을 맺는다'],a:1,e:"계속주문은 일부 벤더를 제외하면 납품자료의 반품이 허용되지 않는다. ①은 조건부 일괄주문(approval plan)."},
+{c:7,t:'ox',q:"일괄주문(blanket order)은 높은 할인율로 가격이 저렴하고, 부적합한 자료는 자유롭게 반품할 수 있다.",a:'X',e:"일괄주문은 반품이 인정되지 않는다. 부적합 자료 반납이 가능한 것은 조건부 일괄주문(approval plan)."},
+{c:7,t:'short',q:"벤더가 도서관의 상세 장서프로파일(자료유형·주제·출판국·언어·난이도 등)에 부합하는 모든 신간을 선정·공급하고, 도서관은 실물을 보고 부적합 자료를 반납할 수 있는 방식은? (대학도서관의 가장 보편적인 주문방식)",a:['조건부 일괄주문','조건부일괄주문','approval plan','approval plans','어프루벌 플랜'],e:"조건부 일괄주문(approval plan). 배경: 출판물 급증, 지식수명 단축, 소련 인공위성 발사로 인한 자료비 급증."},
+{c:7,t:'mc',q:"국내 도서관 자료비 배정 권장기준에서 공공도서관의 '자료비' 비율은?",o:['10-15%','20-25%','40±10%','70%'],a:1,e:"공공: 인건비 45-55, 자료비 20-25, 기타 운영비 25-30. 대학 자료비 40±10, 학교 70."},
+{c:7,t:'mc',q:"2026년 달빛 공공도서관의 예산이 1,000만 원이다. 2013 한국도서관기준(자료비 20-25%)에서 자료비를 최소 기준 20%로 잡을 때, 어린이 자료 구입비의 최소액은?",o:['20만 원','40만 원','50만 원','200만 원'],a:1,e:"자료비 1,000만 × 20% = 200만 원 → 어린이 자료 구입비는 자료비의 20% 이상 = 40만 원 이상."},
+{c:7,t:'blank',q:`(앞 문제에 이어) 어린이 자료 구입비 40만 원 중 10-20%를 낡은 자료 교체비로 배정하면, 교체비는 ${B}만 원이다.`,a:['4-8','4~8','4-8만'],e:"40만 × 10~20% = 4~8만 원."},
+{c:7,t:'blank',q:`대학도서관은 자료 예산의 ${B}% 이상을 전자자료 구입 및 온라인 접근 비용 또는 라이선스 비용으로 배정해야 한다.`,a:['30'],e:"30% 이상. 대학은 인건비의 1% 이상을 연간 인력개발비로 배정."},
+{c:7,t:'mc',q:"맥그레이드(McGrath) 공식에서 주제분야별 단행본 예산 분배의 기준이 되는 값은?",o:['장서수 × 평균가격','이용(대출)수 × 평균가격','학생수 × 교수수','연속간행물 이용률 × 단행본 예산'],a:1,e:"'이용 × 가격'을 구하고 전체 대비 비율로 분배. 예: 문헌정보학 1,400회 × 8,000원 = 1,120만 → 21.55% → 216만 원."},
+{c:7,t:'mc',q:"드빈과 켈로그 공식 S = (M × R) / (100 − R)에서, 문헌정보학 단행본 예산(M) 200만 원, 연속간행물 이용률(R) 50.7%일 때 적정 연속간행물 구입비(S)는 약 얼마인가?",o:['약 101만 원','약 150만 원','약 206만 원','약 406만 원'],a:2,e:"200 × 50.7 ÷ 49.3 ≈ 205.7만 원."},
+{c:7,t:'mc',q:"자료예산 분배 항목 결정 방법 중 '대규모 도서관에 적합'한 것은?",o:['자료 형태별 분배','도서관 조직에 따른 분배','주제별 분배(DDC, LCC 등)','균등 분배'],a:2,e:"주제별 분배 = 대규모 도서관, 자료 형태별 분배(단행본·정기간행물·시청각·전자) = 소규모 도서관."},
+{c:7,t:'blank',q:`장서교체율 = 연간 제적 및 폐기 장서수 ÷ ${B} × 100`,a:['평균 장서수','평균장서수'],e:"장서교체율 = 연간 제적·폐기 장서수 / 평균 장서수 × 100."},
+{c:7,t:'short',q:"에반스는 경험 규칙에 근거하여 공공도서관 장서를 몇 년 주기로 교체해야 한다고 주장했는가? (숫자)",a:['10','10년'],e:"10년 주기. 비현실적이지만 장서 신선도를 높이기 위한 교체의 중요성을 피력한 것."},
+{c:7,t:'mc',q:"장서구성 체계화의 미시적 모형 중 「Nature」, 「Science」, Web of Science 인용색인 DB, JCR, Scopus 등이 해당하는 것은?",o:['핵심장서','주변장서','학제적 장서','학제적 기본장서'],a:3,e:"학제적 기본장서: 여러 전공 분야의 교육·연구에 공통적으로 필수인 장서(언어사전, 옥편 포함)."},
+{c:7,t:'mc',q:"'주변장서(Marginal Collection)'의 예로 가장 적절한 것은?",o:['강의계획서 참고문헌, 주제별 학위논문, 대학출판도서, 뉴스레터','각 학과의 필수 이론서와 핵심 학술지','언어사전과 옥편','종교와 사회, 체육심리학, 건축과 미학'],a:0,e:"②핵심장서, ③학제적 기본장서, ④학제적 장서. 주변장서는 핵심장서를 보완해 외연 확대와 질적 충실화에 기여."},
+{c:7,t:'short',q:"1979년 모셔(P. Mosher)가 제안한 장서수준 측정 도구로, 장서 주제를 유목·강목·요목별로 구분해 표준화된 장서수준 기호로 표시하는 것은?",a:['컨스펙터스','Conspectus'],e:"컨스펙터스(Conspectus). RLG Conspectus(1980년대 초) → WLN Conspectus(1992)."},
+{c:7,t:'mc',q:"WLN Conspectus 장서수준과 도서관 유형의 연결로 옳은 것은?",o:['1 최저수준 – 국립중앙도서관','2 기초정보수준 – 연구중심대학','4 연구수준 – 연구중심대학, 지역대표도서관','5 망라적 수준 – 작은도서관'],a:2,e:"1 = 분관·작은도서관, 2 = 공공·학교, 3 = 공공·학교·교육중심대학, 4 = 연구중심대학·지역대표, 5 = 국립중앙도서관."},
+{c:7,t:'mc',q:"WLN Conspectus 측정지표 중 '도서관 목적·목표를 달성하고 이용자 요구를 충족시키기 위한 미래지향적 장서수집 목표'는?",o:['현재장서수준','수집의지 수준','장서목표 수준','보존의지 수준'],a:2,e:"장서목표 수준(Collection Goal Level). 현재장서수준 = 현재 장서의 강도, 수집의지 = 수집 의지와 방침, 보존의지 = 지적 내용·물리적 형태 보존 의지."},
+{c:7,t:'blank',q:`한국도서관기준(2013)상 대학도서관의 기본도서는 학생 1명당 ${B}권 이상이다. (전문대학은 30권 이상)`,a:['70'],e:"대학 70권(연간 3권), 전문대학 30권(연간 1종). 학술지는 서비스 대상자 1명당 1.5종."},
+{c:7,t:'mc',q:"한국도서관기준(2013)상 고등학교 도서관의 기본 도서 기준은?",o:['학생 1명당 10권 이상','학생 1명당 20권 이상','학생 1명당 30권 이상','학생 1명당 70권 이상'],a:2,e:"초 10권, 중 20권, 고 30권(연간 증가 학생 1명당 1.5권)."},
+
+/* ───────── 8장 전자(디지털)자료 개발 ───────── */
+{c:8,t:'mc',q:"전자잡지·웹DB 라이선스 중 '전국'을 대상으로 하는 것은?",o:['site license','multi-site license','national site license','big deal'],a:2,e:"site license = 특정 시설·권역, multi-site = 복수 주소의 시설, national site license = 전국."},
+{c:8,t:'short',q:"위스콘신 대학도서관장을 역임한 프레이저가 조어한 용어로, 컨소시엄 계약을 전제로 패키지형 전자잡지(DB)에 일괄 접근권을 부여하는 방식은?",a:['빅딜','big deal','bigdeal'],e:"빅딜(big deal). 특정 출판사의 모든 전자잡지를 개별도서관과 계약하면 '패키지', 컨소시엄 계약방식이면 '빅딜'."},
+{c:8,t:'mc',q:"전자잡지 가격모형 중 '전자잡지 라이선스 가격 중심형'에 해당하지 않는 것은?",o:['동시접속자수 기준 가격모형','정규서비스 대상자수 기준 가격모형','반전가격 모형','인쇄잡지 구독가격 + 전자잡지 무료 제공형'],a:3,e:"④는 인쇄잡지 구독가격 중심형. 라이선스 가격 중심형에는 이용통계 기반 가격모형도 포함."},
+{c:8,t:'mc',q:"소프트웨어 구입처럼 초기 비용 + 매년 갱신료나 라이선스 비용을 부담하는 전자잡지 가격모형은?",o:['인쇄잡지 구독가격 중심형','공동출자형','절충형','이용통계 기반 가격모형'],a:1,e:"공동출자형. 절충형은 이용도 기준 4개(정기구독제·유한구독제·일괄선불제·저이용 잡지 이용당 지불제) 혼합."},
+{c:8,t:'ox',q:"인쇄잡지는 구독료를 지불하면 소유권이 도서관에 귀속되지만, 전자잡지는 계약기간이 끝난 후 재계약하지 않으면 접근권이 소멸되는 경우가 많다.",a:'O',e:"전자잡지는 라이선스 계약으로 연간 접근·이용권을 확보하는 방식."},
+{c:8,t:'mc',q:"대학의 복수 캠퍼스처럼 소속은 같지만 주소가 다른 여러 사이트의 접근권을 일괄 계약하는 방식은?",o:['패키지 계약','컨소시엄 계약','멀티 사이트 계약','소급파일 접근'],a:2,e:"멀티 사이트 계약. 추가요금을 부담하면 접근할 수 있다."},
+{c:8,t:'mc',q:"컨소시엄 계약의 가격옵션 중 더 보편적인 것은?",o:['출판사 금액을 참가관이 균등 분담','참가관 수에 따라 할인율을 차등 적용','참가관 중 대표 도서관이 전액 부담','이용 건당 과금'],a:1,e:"가격옵션은 ① 출판사 금액을 참가관이 분담, ② 참가관 수에 따라 할인율 차등 적용. 후자가 더 보편적이다."},
+{c:8,t:'ox',q:"컨소시엄 전략은 소수 출판사의 학술정보시장 독과점으로 인한 유통위기를 근본적으로 해소하는 묘약이다.",a:'X',e:"묘약이 아닌 대증요법. ScienceDirect, DBPia의 가격인상(2019년 9.6%)을 둘러싼 갈등이 이를 방증한다."},
+{c:8,t:'blank',q:`빅딜 구독 모형은 3~4년 구독기간 동안 고정된 연간 인상률을 미리 정하는데, 통상 ${B}% 내외로 결정된다.`,a:['5'],e:"통상 5% 내외. 도서관은 불확실성 제거, 출판사는 매출 보장."},
+{c:8,t:'blank',q:`2001년 12월 ${B} 선언(BOAI)에서 '오픈액세스'라는 용어가 처음 사용되었다.`,a:['부다페스트','Budapest'],e:"부다페스트 선언(Budapest Open Access Initiative)."},
+{c:8,t:'mc',q:"오픈액세스(OA)의 4대 기본원칙이 아닌 것은?",o:['저자 비용부담','시공간을 초월한 접근','무료 이용','출판사의 저작권 보유'],a:3,e:"4대 원칙은 저자 비용부담, 시공간 초월 접근, 무료 이용, '저자'의 저작권 보유."},
+{c:8,t:'mc',q:"오픈액세스의 '그린로드'에 해당하는 것은?",o:['오픈액세스 저널(OAJ)','저자 셀프 아카이빙(ASA)과 기관 리포지터리(IR)','빅딜 컨소시엄','DOAJ 색인'],a:1,e:"골드로드 = OAJ, 그린로드 = ASA와 IR."},
+{c:8,t:'short',q:"1998년 미국연구도서관협회(ARL)가 대형 출판사의 학술지 독과점과 가격인상에 대응하려고 설립했으며, 가장 가시적인 성과물이 OAJ인 조직은?",a:['SPARC','스파크'],e:"SPARC. 3대 전략: 출판시장 경쟁력 창출, 고가 학술지의 대체지 발간, 대학도서관 구독 의무화."},
+{c:8,t:'mc',q:"도서관 기관 리포지터리(IR) 구축의 기대효과로 적절하지 않은 것은?",o:['검색·입수에 따른 기회비용 감소','대학 및 도서관의 디지털 가시성과 브랜드 가치 향상','산학협력 등 부수적 효과','상업 출판사 전자잡지 라이선스 비용의 인상'],a:3,e:"IR은 구성원이 생산한 원천자료를 아카이브·무료 공개해 접근 편의성, 행정 효율성, 디지털 가시성을 높인다."},
+
+/* ───────── 10장 장서평가와 제적·폐기 ───────── */
+{c:10,t:'blank',q:`ALA 용어사전(1983)은 장서평가를 "도서관 장서를 체계적으로 ${B}하고 기술하기 위한 조직적인 과정"으로 정의했다.`,a:['분석'],e:"도서관 장서관리는 계획-실행-평가의 반복이며, 평가는 그 마지막 고리이다."},
+{c:10,t:'mc',q:"에반스가 제시한 장서평가의 필요성 중 '외부적 이유(기관 자체)'에 해당하는 것은?",o:['장서의 화폐적 가치(보험료·자산평가 근거) 추산','장서개발 담당자의 직무 수행성 파악','적정 복본수의 결정','소급 장서개발 예산배정'],a:2,e:"①② = 내부적 이유(장서개발), ④ = 내부적 이유(예산배정). 외부적(기관 자체)에는 공간확장 대안, 장서 노화정도, 비용-편익비율 등이 있다."},
+{c:10,t:'mc',q:"장서평가의 일반적 과정 순서로 옳은 것은?",o:['평가목적 설정 → 대상 자료 범주·주제 선정 → 평가기준·척도 개발 → 평가방법 결정 → 데이터 수집·분석 → 측정·평가','평가방법 결정 → 평가목적 설정 → 데이터 수집 → 척도 개발 → 측정·평가','데이터 수집 → 평가목적 설정 → 평가방법 결정 → 척도 개발 → 측정·평가','척도 개발 → 평가목적 설정 → 대상 선정 → 데이터 수집 → 평가방법 결정'],a:0,e:"이 중 가장 어려운 단계는 평가척도 구성. 궁극적 목적은 장서구성 최적화와 이용자 요구만족 극대화."},
+{c:10,t:'mc',q:"다음 중 '이용중심적 평가'에 해당하는 것은?",o:['리스트 체킹에 의한 평가','서가상의 직접 관찰','컨스펙터스 분석','인용문헌 분석에 의한 평가'],a:3,e:"이용중심: 이용통계, 인용문헌 분석, 자료 입수가능성, 의견조사법. 장서중심: 장서통계, 양적 기준, 리스트 체킹, 직접 관찰, 컨스펙터스."},
+{c:10,t:'mc',q:"장서통계를 이용한 평가의 단점으로 옳은 것은?",o:['통계데이터 입수가 어렵다','평가자 편견이 개입하기 쉽다','장서 구성의 강약점을 적시하거나 적합성을 평가할 수 없다','장기적 추이 분석에 부적합하다'],a:2,e:"①②④는 오히려 장점(입수 쉬움, 평가자 편견 방지, 장기 추이 분석 유용)."},
+{c:10,t:'short',q:"양적 기준을 적용한 평가에서, '인가를 목적으로' 설정된 기준은? (최저기준 / 진단기준 / 미래지향적 기준 중)",a:['최저기준'],e:"최저기준 = 인가 목적, 진단기준 = 자체 평가 목적, 미래지향적 기준 = 장기계획 달성 목적."},
+{c:10,t:'mc',q:"리스트 체킹(서지대조법)의 단점이 아닌 것은?",o:['평가용 서지가 자료선정 과정에서 이미 쓰였다면 결과가 무의미하다','기존 서지가 최신성을 상실했을 수 있다','평가용 서지에 없는 소장자료는 무시될 수 있다','특별한 기술과 지식이 필요하고 과정이 복잡하다'],a:3,e:"리스트 체킹은 특별한 기술·지식이 필요 없고 과정이 단순하다는 것이 장점이다."},
+{c:10,t:'mc',q:"서가상의 직접 관찰법의 단점으로 옳은 것은?",o:['소규모 장서에는 적용할 수 없다','대출 중인 자료 등 서가에 없는 자료는 조사되지 못한다','보존·폐기에 필요한 정보를 얻을 수 없다','정량적 방법이라 전문가가 필요 없다'],a:1,e:"직접 관찰법은 정성적·주관적 평가. 소장 장서가 적거나 주제 범위가 한정될 때 실용적이며, 보존·폐기 정보 입수가 가능하다."},
+{c:10,t:'mc',q:"A도서관의 소장 도서는 50,000권이고 연간 대출횟수는 150,000회이다. 장서회전율은?",o:['0.33','1.5','3','30'],a:2,e:"장서회전율 = 소장도서 대출횟수 ÷ 소장 도서권수 = 150,000 ÷ 50,000 = 3."},
+{c:10,t:'blank',q:`Bonn의 이용계수(use factor)가 ${B}보다 크면 해당 주제 분야의 이용이 활발하다고 평가할 수 있다.`,a:['1'],e:"이용계수 = (특정 주제 대출수/전체 대출수) ÷ (특정 주제 장서수/전체 장서수)."},
+{c:10,t:'mc',q:"어떤 주제 분야가 전체 대출의 30%, 전체 장서의 20%를 차지한다. 이 분야의 이용계수는?",o:['0.67','1.5','6','10'],a:1,e:"30% ÷ 20% = 1.5 → 1보다 크므로 이용이 활발."},
+{c:10,t:'mc',q:"2018·2019년에 출판된 A저널 논문은 총 219편이고, 이 논문들이 2020년 출판 논문에서 인용된 횟수는 326회이다. 2020년 A저널의 영향력 지수는?",o:['약 0.67','약 1.49','약 2.19','약 3.26'],a:1,e:"영향력 지수 = 직전 2년 논문의 당해년도 피인용 수 ÷ 직전 2년 논문 수 = 326 ÷ 219 ≈ 1.49."},
+{c:10,t:'mc',q:"2023년 A학술지에 수록된 논문은 927편이고, 이 논문들이 2023년 출판 논문에서 인용된 횟수는 5,336회이다. 즉시성 지수는?",o:['약 0.17','약 1.74','약 5.76','약 9.27'],a:2,e:"즉시성 지수 = 당해년도 논문의 당해년도 피인용 수 ÷ 당해년도 논문 수 = 5,336 ÷ 927 ≈ 5.76."},
+{c:10,t:'mc',q:"의견조사법을 통한 평가의 단점으로 옳은 것은?",o:['일부 도서관에만 적용할 수 있다','이용자 인식을 직접 파악할 수 없다','현재 이용자로 국한되어 비이용자·잠재적 이용자의 견해 파악이 어렵다','장서의 강약점을 알 수 없다'],a:2,e:"의견조사법은 모든 도서관에 적용 가능하고 이용자 인식을 직접 파악한다. 단점: 질문지 작성의 어려움, 결과 신뢰의 한계, 비이용자 파악 곤란."},
+{c:10,t:'mc',q:"KLA 문헌정보학용어사전에서 '오손·파손된 도서, 부적당한 도서 또는 이용되지 않는 도서를 도서관 장서에서 공식적으로 제거하는 일'로 정의한 것은?",o:['폐기(discard, disposal)','제적(withdrawal)','별치','공동보존 이관'],a:0,e:"폐기는 등록된 장서의 말소를 의미한다. 제적은 소장·이용가치가 없는 자료를 장서와 장서기록에서 제거하는 과정."},
+{c:10,t:'mc',q:"폐기의 저해요인 중 '가장 큰 걸림돌'로, 폐기에 따른 책임소재 문제와 기준 부실을 가리키는 것은?",o:['정책적 요인','경영관리적 요인','실무적 요인','심리적 요인'],a:2,e:"정책적 = 물량 중심 집서정책·평가지표, 경영관리적 = 업무·비용부담, 심리적 = 책에 대한 경외심·실수에 대한 두려움."},
+{c:10,t:'blank',q:`분(Boon)의 CREW 방법은 Continuous Review Evaluation ${B}의 약자이다.`,a:['Weeding','위딩'],e:"CREW. 자료 수명, 최종 이용년도, 유용성(MUSTIE)으로 표기한다. 예: 8/3/MUSTI."},
+{c:10,t:'mc',q:"CREW의 MUSTIE 요소 중 'E(Elsewhere)'의 의미는?",o:['사실이 오류이거나 부정확한 자료','신판이나 더 나은 내용으로 대체된 자료','서비스 집단의 요구·관심에 부적합한 자료','상호대차로 신속하게 입수할 수 있는 자료'],a:3,e:"M=Misleading, U=Ugly, S=Superseded, T=Trivial, I=Irrelevant, E=Elsewhere."},
+{c:10,t:'blank',q:`「도서관법 시행령」상 연간 폐기는 전체 장서의 100분의 ${B}을 초과할 수 없다. (도서관운영위원회 심의를 거치면 초과 가능)`,a:['7','칠'],e:"100분의 7. 권장 기준: 미국 공공도서관기준 최소 5%, 2013 한국도서관기준 10% 이내."},
+{c:10,t:'mc',q:"연간 폐기율 권장 기준의 연결로 옳은 것은?",o:['미국 「공공도서관기준」 – 총장서의 최대 5%','2013년판 「한국도서관기준」 – 총장서의 10% 이내','「도서관법 시행령」 – 100분의 10 초과 불가','2013년판 「한국도서관기준」 – 최소 7%'],a:1,e:"미국 「공공도서관기준」은 '최소' 5%, 도서관법 시행령은 100분의 7."},
+{c:10,t:'mc',q:"Katz가 제시한 '폐기하면 안 되는 자료'가 아닌 것은?",o:['절판자료','향토자료','희귀 자료','이용과 매체변환이 불가능할 정도로 파오손된 복본'],a:3,e:"Katz: 연구가치 자료, 절판자료, 향토자료, 장서 균형, 희귀 자료, 표준 서지류 수록 자료. 명확한 복본·파오손 자료·구판은 완전한 폐기의 대상."},
+{c:10,t:'ox',q:"장서와 대출에 적용되는 '80/20 법칙'은 기여도가 20%에 불과한 주변장서 80%에 대한 선별적 폐기의 당위성을 함축한다.",a:'O',e:"폐기 목적 중 '장서 신선도 개선'의 근거."}
+];
+const HINTS = [
+/* 6장 1-32 */
+"경제학에서 가격이 정해지는 기본 법칙의 이름을 떠올려 보세요.",
+"실제 요구가치를 뜻하는, '주제'로 시작하는 말이에요.",
+"요구의 '양'은 쟀지만, 요구의 무엇은 재지 못했을까요?",
+"이름 그대로 '교양'과 인격을 중시한 가치론 계보예요.",
+"도서관의 궁극적 목적을 '문화○○'에 둔 이론이에요. 별칭은 문화목적론.",
+"버틀러는 시카고대 '교수'였어요. 대학 '사서'는 다른 사람입니다.",
+"장서균형론도 주장한 사람이에요. 초성: ㅇㄹㄷ",
+"도서, 독자, 그리고 책을 공급하는 쪽. 사람의 역량은 3대 요소에 없어요.",
+"1955년에 등장한 뒤 어떻게 되었는지 생각해 보세요. 개념이 명확했나요?",
+"자료(문헌) 자체가 지닌 가치예요. 세 글자.",
+"표현된 요구와 표현되지 않은 요구. 초성: ㅁㅋㅂ",
+"공공도서관은 무엇으로 운영되나요? 세금을 내는 주민에게는 요구할 권리가 있어요.",
+"정 – ○ – 합",
+"누구나(만인), 무료로, 공공 비용(공비)으로 운영되는 도서관이에요.",
+"'현재적 요구'라는 말이 들어간 보기는 어느 이론의 한계일까요?",
+"'문헌적 가치' 기준으로 선택하는 것은 어느 이론의 방식인가요?",
+"두 글자, 초성: ㅎㅂ",
+"'주변' 장서론 → 핵심장서 바깥에 주변장서를 나이테처럼 배치해요.",
+"'최대 다수의 최대 행복'을 추구하는 사상이에요.",
+"균형관계론. 초성: ㅍㅅㅋ",
+"적시 · 적서 · 적○ — 알맞은 '사람'.",
+"튼튼해서 오래 보존할 수 있는 쪽은 어느 제본일까요?",
+"교과서의 원칙은 '가능하면 제외'예요.",
+"신은미의 책은 북한 방문기예요.",
+"장서○○○○ — 문서로 만든 정책이에요.",
+"'도서관인'이라는 표현이 들어간 국내 단체의 선언이에요.",
+"사서는 공인이에요.",
+"다섯 번째 법칙은 '도서관은 성장하는 ○○○이다'예요.",
+"독자와 '관계없이' 자료 자체가 지닌 본바탕의 가치.",
+"필요한 '때'에 맞춰 바로 — 영어 한 단어.",
+"기술과학은 '최신성'과 특허·기술보고서가 중요해요.",
+"영어 원문은 'At the Least Cost'.",
+/* 7장 33-64 */
+"수서는 '자료를 들여오는' 업무예요. 교육은 어느 업무일까요?",
+"국내 학회지·기관지는 기증받는 경우가 많아요.",
+"중간에 대행사가 있으면 도서관이 상대할 거래처 수는 어떻게 될까요?",
+"무엇이 필요한지(요구)가 먼저, 그 다음 서지를 확인해요.",
+"압도적인 1위로, 80%대예요.",
+"공정성을 위해 원칙은 '경쟁'이에요.",
+"5천만 원 바로 아래 단계의 금액이에요.",
+"입찰 공고부터 계약까지 시간이 오래 걸려요.",
+"최저가이지만 하한선(90%)으로 '제한'을 둔 방식이에요.",
+"필요한 '수량'에 도달할 때까지 낙찰자를 정해요.",
+"입찰가가 20점이니 나머지는?",
+"계약을 1년에 한 번만 하면 어떤 점이 좋을까요?",
+"firm order를 우리말로 하면?",
+"'계속' 주문 = 도서관이 중단할 때까지 계속.",
+"반품(반납)이 가능한 것은 approval plan뿐이에요.",
+"'승인(approval)' 조건이 붙은 일괄주문이에요.",
+"공공도서관 인건비가 45-55%이고, 자료비는 그 절반 정도예요.",
+"1,000만 × 20%(자료비) × 20%(어린이).",
+"40만 × 10%와 40만 × 20%를 각각 계산해 보세요.",
+"대학 자료예산의 약 3분의 1이에요.",
+"이용자 요구를 반영하려고 대출(이용) 횟수를 써요.",
+"200 × 50.7 ÷ 49.3을 계산해 보세요. 200보다 조금 커요.",
+"DDC·LCC처럼 잘게 나누려면 도서관 규모가 커야 해요.",
+"분모는 '평균 ○○○'.",
+"두 자리 숫자이고, 10의 배수 중 가장 작은 수예요.",
+"여러 전공 모두에 '기본'이 되는 장서예요.",
+"핵심장서를 '보완'하는, 강의·학위논문과 관련된 자료예요.",
+"Conspectus를 한글로 쓰면?",
+"연구중심대학은 '연구'수준(4)이에요.",
+"'목표'라는 단어에 주목하세요.",
+"전문대학(30권)의 두 배가 넘어요.",
+"초 10권, 중 20권, 고 ?권",
+/* 8장 65-78 */
+"'전국' = national.",
+"'큰 거래'라는 뜻의 영어예요.",
+"'인쇄잡지 구독가격'이 들어간 보기는 다른 유형이에요.",
+"여럿이 처음에 '출자'하고 매년 갱신료를 내는 방식이에요.",
+"전자잡지는 소유가 아니라 '이용권'을 계약해요.",
+"'여러 곳(multi)'의 '장소(site)'.",
+"참가 도서관이 많을수록 유리해지는 방식이에요.",
+"증상만 완화하는 '대증요법'이었어요.",
+"한 자리 숫자예요.",
+"헝가리의 수도예요.",
+"저작권은 누가 가져야 할까요?",
+"골드 = 저널, 그린 = 아카이빙.",
+"'불꽃'이라는 뜻의 영어 단어와 같은 약어예요.",
+"IR은 비용과 장벽을 '낮추는' 쪽이에요.",
+/* 10장 79-100 */
+"조사·분석·측정 중 구조적 특질을 탐구하는 것이에요.",
+"복본 수를 정하는 일은 기관 차원의 효율·비용 문제예요.",
+"무엇이든 '목적 설정'부터 시작해요.",
+"연구자가 '인용'한 기록, 즉 이용 결과를 분석하는 방법이에요.",
+"숫자만으로 장서의 '질'이나 적합성을 판단할 수 있을까요?",
+"인가 = 최소한 넘어야 할 선.",
+"리스트 체킹은 '간단한' 방법이에요.",
+"서가에서 직접 본다면, 대출 나간 책은 어떻게 될까요?",
+"150,000 ÷ 50,000",
+"대출 비율과 장서 비율이 같으면 값은?",
+"30 ÷ 20",
+"326 ÷ 219",
+"5,336 ÷ 927",
+"도서관에 오지 않는 사람에게는 물어보기 어려워요.",
+"'공식적으로 제거' = discard.",
+"'책임소재'와 '기준 부실'은 현장 업무의 문제예요.",
+"잡초(weed)를 뽑는 일이에요.",
+"'다른 곳(else)'에서 구할 수 있는 자료예요.",
+"한 자리 숫자로, 5보다 크고 10보다 작아요.",
+"미국은 '최소', 한국도서관기준은 '이내'.",
+"파오손된 복본은 오히려 '완전한 폐기' 대상이에요.",
+"대출의 80%는 장서의 20%에서 나와요."
+];
+QS.forEach((q,i)=>{q.id=i+1; q.h=HINTS[i]});
+
+/* ---------- storage (per-viewer, optional) ---------- */
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d }catch(e){ return d } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)) }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k) }catch(e){} }
+};
+const K_SESSION='clm-session-v1', K_NOTE='clm-note-v1', K_OPT='clm-opt-v1';
+
+let session = store.get(K_SESSION,null);
+let note = store.get(K_NOTE,{});
+let opt = store.get(K_OPT,{shuffle:false});
+let view = 'home', resultFilter='wrong', noteFilter='all', askSubmit=false, askClear=false;
+
+const byId = id => QS[id-1];
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qHtml = q => esc(q.q).replace(/\( ____ \)/g,'<span class="blank" aria-label="빈칸"></span>');
+const KEYS='①②③④';
+const norm = s => String(s||'').toLowerCase().replace(/[\s.,·・()\[\]"'「」『』<>~\-–—:%/]/g,'').replace(/(원|권|년|퍼센트)$/,'');
+const callno = q => `${q.c}장 · No.${String(q.id).padStart(3,'0')}`;
+const answerText = q => q.t==='mc' ? `${KEYS[q.a]} ${q.o[q.a]}` : q.t==='ox' ? q.a : q.a[0];
+const myText = (q,v) => v==null||v==='' ? '(무응답)' : q.t==='mc' ? `${KEYS[v]} ${q.o[v]}` : String(v);
+function correct(q,v,ov){
+  if(ov && ov[q.id]) return true;
+  if(v==null||v==='') return false;
+  if(q.t==='mc'||q.t==='ox') return v===q.a;
+  return q.a.some(a=>norm(a)===norm(v));
+}
+const app = document.getElementById('app');
+const save = ()=>{ store.set(K_SESSION,session); store.set(K_NOTE,note); store.set(K_OPT,opt) };
+
+/* ---------- start / submit ---------- */
+function start(ids,label){
+  if(opt.shuffle){ ids=[...ids]; for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]} }
+  session={ids,label,answers:{},idx:0,graded:false,ov:{},checked:{},hints:{},noted:{}};
+  askSubmit=false; view='quiz'; save(); render(); scrollTo(0,0);
+}
+function ensure(){ ['ov','checked','hints','noted'].forEach(k=>{ if(!session[k]) session[k]={} }) }
+function record(id){
+  if(session.noted[id]) return;
+  session.noted[id]=true;
+  const q=byId(id), ok=correct(q,session.answers[id]);
+  const n=note[id]||{w:0,r:0};
+  if(ok){ if(note[id]){ n.r++; n.last='right'; note[id]=n } }
+  else { n.w++; n.last='wrong'; n.at=new Date().toLocaleDateString('ko-KR'); note[id]=n }
+}
+function check(){
+  const id=session.ids[session.idx], v=session.answers[id];
+  if(session.checked[id] || v==null || v==='') return;
+  session.checked[id]=true; record(id); save(); render();
+}
+const isAns = i => session.answers[i]!=null && session.answers[i]!=='';
+function statusText(){
+  const s=session, ck=s.ids.filter(i=>s.checked[i]), r=ck.filter(i=>correct(byId(i),s.answers[i],s.ov)).length;
+  return `${s.idx+1} / ${s.ids.length} · 확인 ${ck.length} · 맞힘 ${r}`;
+}
+function submit(){
+  ensure();
+  session.ids.forEach(record);
+  session.graded=true; askSubmit=false; resultFilter='wrong'; view='result'; save(); render(); scrollTo(0,0);
+}
+function accept(id){
+  session.ov[id]=true;
+  const n=note[id];
+  if(n){ n.w=Math.max(0,n.w-1); n.last='right'; if(n.w===0) delete note[id] }
+  save(); render();
+}
+
+/* ---------- views ---------- */
+function home(){
+  const counts={}; QS.forEach(q=>counts[q.c]=(counts[q.c]||0)+1);
+  const nNote=Object.keys(note).length;
+  const resume = session && !session.graded && session.ids.length;
+  const answered = resume ? Object.keys(session.answers).filter(k=>session.answers[k]!==''&&session.answers[k]!=null).length : 0;
+  return `
+  <header class="hero">
+    <span class="eyebrow">2026-2 장서관리론 · 기말고사 범위</span>
+    <h1>장서관리론 기말 100제</h1>
+    <p class="muted">6장 자료선택론부터 10장 장서평가와 제적·폐기까지, 강의안 9–14주 내용으로 만든 100문제입니다. 끝까지 풀고 채점하면 해설과 오답노트가 남습니다.</p>
+  </header>
+  ${resume?`<div class="panel"><div class="spread"><div><strong>이어서 풀기</strong><p class="muted">${esc(session.label)} · ${answered}/${session.ids.length}문제 응답</p></div>
+    <button class="btn primary" data-act="resume">이어 풀기</button></div></div>`:''}
+  <div class="panel">
+    <div class="spread"><h2>전체 100문제</h2><button class="btn primary" data-act="all">처음부터 풀기</button></div>
+    <div class="legend"><span class="chip">객관식 ${QS.filter(q=>q.t==='mc').length}</span><span class="chip">O/X ${QS.filter(q=>q.t==='ox').length}</span><span class="chip">빈칸 ${QS.filter(q=>q.t==='blank').length}</span><span class="chip">단답형 ${QS.filter(q=>q.t==='short').length}</span></div>
+    <label class="check"><input type="checkbox" id="opt-shuffle" ${opt.shuffle?'checked':''}> 문제 순서 섞기</label>
+  </div>
+  <div class="chapters">
+    ${Object.keys(CH).map(c=>`<button class="chap" data-act="chap" data-c="${c}">
+      <span class="num">${c}장 · ${counts[c]}문제</span><strong>${CH[c].name}</strong><span class="topics">${CH[c].topics}</span></button>`).join('')}
+  </div>
+  <div class="panel">
+    <div class="spread"><div><h2>오답노트</h2><p class="muted">${nNote?`틀린 적 있는 문제 ${nNote}개가 쌓여 있어요.`:'채점하면 틀린 문제가 여기에 모입니다.'}</p></div>
+    <div class="row"><button class="btn" data-act="note" ${nNote?'':'disabled'}>오답노트 보기</button><button class="btn primary" data-act="retry-note" ${nNote?'':'disabled'}>오답만 다시 풀기</button></div></div>
+  </div>`;
+}
+
+function quiz(){
+  ensure();
+  const s=session, id=s.ids[s.idx], q=byId(id), v=s.answers[id];
+  const answered=s.ids.filter(isAns).length;
+  const pct=Math.round(answered/s.ids.length*100);
+  const ck=!!s.checked[id], ok=ck&&correct(q,v,s.ov);
+  const cls=val=> !ck ? '' : (val===q.a ? 'right' : (val===v ? 'wrongpick' : ''));
+  let body='';
+  if(q.t==='mc') body=`<div class="opts" role="group" aria-label="보기">${q.o.map((o,i)=>`<button class="opt ${cls(i)}" data-act="pick" data-v="${i}" aria-pressed="${v===i}" ${ck?'disabled':''}><span class="k">${KEYS[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>${ck?'':'<p class="hint">키보드 1–4로 고르고 Enter로 정답을 확인해요.</p>'}`;
+  else if(q.t==='ox') body=`<div class="ox" role="group" aria-label="O 또는 X">${['O','X'].map(o=>`<button class="opt ${cls(o)}" data-act="pick" data-v="${o}" aria-pressed="${v===o}" ${ck?'disabled':''}>${o}</button>`).join('')}</div>${ck?'':'<p class="hint">키보드 O / X로 고르고 Enter로 정답을 확인해요.</p>'}`;
+  else body=`<input class="textans ${ck?(ok?'good':'bad'):''}" id="ans-${id}" type="text" autocomplete="off" placeholder="${q.t==='blank'?'빈칸에 들어갈 말':'정답'}을 입력하세요" value="${esc(v||'')}" ${ck?'disabled':''}>${ck?'':'<p class="hint">띄어쓰기·기호는 무시하고 채점해요. Enter로 정답을 확인해요.</p>'}`;
+  const tools = `<div class="tools">
+      ${s.hints[id] ? `<div class="hintbox" role="note"><b>힌트</b>${esc(q.h)}</div>` : `<button class="btn" data-act="hint">힌트 보기</button>`}
+      ${ck ? '' : `<button class="btn primary" data-act="check" ${isAns(id)?'':'disabled'}>정답 확인</button>`}
+    </div>`;
+  const fb = !ck ? '' : `<div class="feedback ${ok?'':'bad'}" role="status">
+      <strong>${ok?'정답입니다':(isAns(id)?'오답입니다':'무응답')}</strong>
+      ${ok?'':`<p>정답: <b>${esc(answerText(q))}</b>${q.t!=='mc'&&q.t!=='ox'&&q.a.length>1?` <span class="muted">(인정: ${q.a.slice(1).map(esc).join(', ')})</span>`:''}</p>`}
+      <p class="expl"><b>해설</b> ${esc(q.e)}</p>
+      ${!ok && (q.t==='blank'||q.t==='short') ? `<div><button class="btn ghost" data-act="accept" data-id="${id}">맞게 썼어요 · 정답 인정</button></div>`:''}
+    </div>`;
+  const last=s.idx===s.ids.length-1;
+  return `
+  <div class="topbar">
+    <div class="spread"><button class="btn ghost" data-act="home">← 처음으로</button>
+      <span class="mono muted">${statusText()}</span>
+      <button class="btn" data-act="ask-submit">채점하기</button></div>
+    <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+  </div>
+  ${askSubmit?`<div class="banner"><strong>${s.ids.length-answered ? `아직 ${s.ids.length-answered}문제를 풀지 않았어요. 빈 문제는 오답으로 처리됩니다.`:'모든 문제에 답했어요.'}</strong>
+    <div class="row"><button class="btn primary" data-act="submit">채점하기</button><button class="btn" data-act="cancel-submit">계속 풀기</button></div></div>`:''}
+  <article class="card">
+    <div class="meta"><span class="callno">${callno(q)}</span><span class="chip">${TYPE[q.t]}</span></div>
+    <p class="qtext">${qHtml(q)}</p>
+    ${body}
+    ${fb}
+    ${tools}
+  </article>
+  <div class="nav">
+    <button class="btn" data-act="prev" ${s.idx===0?'disabled':''}>← 이전</button>
+    ${last?`<button class="btn primary" data-act="ask-submit">채점하기</button>`:`<button class="btn primary" data-act="next">다음 →</button>`}
+  </div>
+  <details class="pal" ${s.ids.length<=40?'open':''}><summary>문제 목록</summary>
+    <div class="grid">${s.ids.map((i,k)=>`<button data-act="go" data-k="${k}" class="${s.checked[i]?(correct(byId(i),s.answers[i],s.ov)?'ok':'ng'):(isAns(i)?'done':'')} ${k===s.idx?'cur':''}" aria-label="${k+1}번">${k+1}</button>`).join('')}</div>
+  </details>`;
+}
+
+function itemHtml(q,v,ok,extra){
+  let detail='';
+  if(q.t==='mc') detail=`<ul class="olist">${q.o.map((o,i)=>`<li class="${i===q.a?'right':''} ${i===v&&i!==q.a?'picked':''}">${KEYS[i]} ${esc(o)}</li>`).join('')}</ul>`;
+  else detail=`<dl class="ans"><dt>내 답</dt><dd class="${ok?'good':'bad'}">${esc(myText(q,v))}</dd><dt>정답</dt><dd class="good">${esc(answerText(q))}${q.t!=='ox'&&q.a.length>1?` <span class="muted" style="font-weight:400">(인정: ${q.a.slice(1).map(esc).join(', ')})</span>`:''}</dd></dl>`;
+  if(q.t==='mc' && v==null) detail=`<p class="muted" style="font-size:.9rem">무응답</p>`+detail;
+  return `<article class="item ${ok?'':'wrong'}">
+    <div class="spread"><span class="callno">${callno(q)}</span><div class="row"><span class="chip">${TYPE[q.t]}</span>${session&&session.hints&&session.hints[q.id]?'<span class="chip warn">힌트 사용</span>':''}<span class="chip ${ok?'good':'bad'}">${ok?'정답':'오답'}</span>${extra||''}</div></div>
+    <p class="qtext">${qHtml(q)}</p>${detail}
+    <p class="expl"><b>해설</b> ${esc(q.e)}</p>
+  </article>`;
+}
+
+function result(){
+  const s=session;
+  const rows=s.ids.map(id=>{const q=byId(id),v=s.answers[id];return {q,v,ok:correct(q,v,s.ov)}});
+  const right=rows.filter(r=>r.ok).length, total=rows.length;
+  const chs=[...new Set(rows.map(r=>r.q.c))];
+  const list=rows.filter(r=>resultFilter==='all'||(resultFilter==='wrong'?!r.ok:r.ok));
+  const wrongIds=rows.filter(r=>!r.ok).map(r=>r.q.id);
+  return `
+  <div class="spread"><button class="btn ghost" data-act="home">← 처음으로</button><span class="eyebrow">${esc(s.label)} 채점 결과</span></div>
+  <div class="panel">
+    <div class="score"><span class="big mono">${right}</span><span class="muted">/ ${total}문제 정답 · ${Math.round(right/total*100)}점</span></div>
+    <div class="chrows">${chs.map(c=>{const r=rows.filter(x=>x.q.c===c),ok=r.filter(x=>x.ok).length;return `<div class="chrow"><span>${c}장 ${CH[c].name}</span><span class="mono" style="text-align:right">${ok}/${r.length}</span><div class="bar"><i style="width:${ok/r.length*100}%"></i></div></div>`}).join('')}</div>
+    <div class="row">
+      <button class="btn primary" data-act="retry-wrong" ${wrongIds.length?'':'disabled'}>이번 오답 ${wrongIds.length}문제 다시 풀기</button>
+      <button class="btn" data-act="note">누적 오답노트</button>
+    </div>
+  </div>
+  <div class="tabs" role="group" aria-label="결과 필터">
+    <button class="tab" data-act="rf" data-f="wrong" aria-pressed="${resultFilter==='wrong'}">오답 ${total-right}</button>
+    <button class="tab" data-act="rf" data-f="right" aria-pressed="${resultFilter==='right'}">정답 ${right}</button>
+    <button class="tab" data-act="rf" data-f="all" aria-pressed="${resultFilter==='all'}">전체 ${total}</button>
+  </div>
+  <div class="items">${list.length?list.map(r=>itemHtml(r.q,r.v,r.ok, (!r.ok && (r.q.t==='blank'||r.q.t==='short') && r.v) ? `<button class="btn ghost" style="padding:2px 8px;font-size:.8rem" data-act="accept" data-id="${r.q.id}">맞게 썼어요 · 정답 인정</button>`:'' )).join(''):`<div class="empty">${resultFilter==='wrong'?'틀린 문제가 없어요. 전부 맞혔습니다!':'해당하는 문제가 없어요.'}</div>`}</div>`;
+}
+
+function noteView(){
+  let ids=Object.keys(note).map(Number).filter(id=>byId(id));
+  if(noteFilter!=='all') ids=ids.filter(id=>String(byId(id).c)===noteFilter);
+  ids.sort((a,b)=>(note[b].w-note[a].w)||(a-b));
+  const total=Object.keys(note).length;
+  return `
+  <div class="spread"><button class="btn ghost" data-act="home">← 처음으로</button><span class="eyebrow">누적 오답노트</span></div>
+  <div class="panel">
+    <div class="spread"><div><h2>오답노트 ${total}문제</h2><p class="muted">많이 틀린 순으로 정렬돼요. 다 외운 문제는 노트에서 빼세요.</p></div>
+      <button class="btn primary" data-act="retry-note" ${total?'':'disabled'}>오답노트 다시 풀기</button></div>
+    ${askClear?`<div class="banner"><strong>오답노트 ${total}문제를 모두 지울까요? 되돌릴 수 없어요.</strong><div class="row"><button class="btn danger" data-act="clear-yes">모두 지우기</button><button class="btn" data-act="clear-no">취소</button></div></div>`
+      :(total?`<div><button class="btn ghost danger" data-act="clear-ask">오답노트 비우기</button></div>`:'')}
+  </div>
+  <div class="tabs" role="group" aria-label="장 필터">
+    <button class="tab" data-act="nf" data-f="all" aria-pressed="${noteFilter==='all'}">전체</button>
+    ${Object.keys(CH).map(c=>`<button class="tab" data-act="nf" data-f="${c}" aria-pressed="${noteFilter===c}">${c}장</button>`).join('')}
+  </div>
+  <div class="items">${ids.length?ids.map(id=>{const q=byId(id),n=note[id];
+    return `<article class="item wrong">
+      <div class="spread"><span class="callno">${callno(q)}</span><div class="row"><span class="chip">${TYPE[q.t]}</span><span class="chip bad">틀림 ${n.w}</span>${n.r?`<span class="chip good">맞힘 ${n.r}</span>`:''}${n.last==='right'?'<span class="chip good">최근 정답</span>':''}</div></div>
+      <p class="qtext">${qHtml(q)}</p>
+      ${q.t==='mc'?`<ul class="olist">${q.o.map((o,i)=>`<li class="${i===q.a?'right':''}">${KEYS[i]} ${esc(o)}</li>`).join('')}</ul>`:`<dl class="ans"><dt>정답</dt><dd class="good">${esc(answerText(q))}</dd></dl>`}
+      <p class="expl"><b>해설</b> ${esc(q.e)}</p>
+      <div class="row"><button class="btn" data-act="memorized" data-id="${id}">다 외웠어요 · 노트에서 빼기</button>${n.at?`<span class="muted" style="font-size:.85rem">마지막 오답 ${esc(n.at)}</span>`:''}</div>
+    </article>`}).join(''):`<div class="empty">${total?'이 장에는 오답이 없어요.':'아직 오답노트가 비어 있어요. 문제를 풀고 채점해 보세요.'}</div>`}</div>`;
+}
+
+function render(){
+  if(view==='quiz' && (!session||session.graded)) view='home';
+  if(view==='result' && (!session||!session.graded)) view='home';
+  app.innerHTML = view==='quiz'?quiz():view==='result'?result():view==='note'?noteView():home();
+  if(view==='quiz'){ const inp=app.querySelector('.textans'); if(inp && matchMedia('(pointer:fine)').matches) inp.focus() }
+}
+
+/* ---------- events ---------- */
+function go(k){ session.idx=Math.max(0,Math.min(session.ids.length-1,k)); save(); render(); }
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]'); if(!b) return;
+  const a=b.dataset.act;
+  if(a==='home'){ view='home'; askClear=false; render(); scrollTo(0,0) }
+  else if(a==='all') start(QS.map(q=>q.id),'전체 100문제');
+  else if(a==='chap'){ const c=+b.dataset.c; start(QS.filter(q=>q.c===c).map(q=>q.id),`${c}장 ${CH[c].name}`) }
+  else if(a==='resume'){ view='quiz'; render() }
+  else if(a==='note'){ view='note'; askClear=false; render(); scrollTo(0,0) }
+  else if(a==='retry-note'){ const ids=Object.keys(note).map(Number).filter(id=>byId(id)).sort((x,y)=>x-y); if(ids.length) start(ids,`오답노트 ${ids.length}문제`) }
+  else if(a==='retry-wrong'){ const ids=session.ids.filter(id=>!correct(byId(id),session.answers[id],session.ov)); if(ids.length) start(ids,`오답 다시 풀기 ${ids.length}문제`) }
+  else if(a==='pick'){ const id=session.ids[session.idx], q=byId(id); if(session.checked[id]) return; session.answers[id]= q.t==='mc'?+b.dataset.v:b.dataset.v; save(); render() }
+  else if(a==='hint'){ session.hints[session.ids[session.idx]]=true; save(); render() }
+  else if(a==='check') check();
+  else if(a==='prev') go(session.idx-1);
+  else if(a==='next') go(session.idx+1);
+  else if(a==='go') go(+b.dataset.k);
+  else if(a==='ask-submit'){ askSubmit=true; render(); scrollTo(0,0) }
+  else if(a==='cancel-submit'){ askSubmit=false; render() }
+  else if(a==='submit') submit();
+  else if(a==='accept') accept(+b.dataset.id);
+  else if(a==='rf'){ resultFilter=b.dataset.f; render() }
+  else if(a==='nf'){ noteFilter=b.dataset.f; render() }
+  else if(a==='memorized'){ delete note[b.dataset.id]; save(); render() }
+  else if(a==='clear-ask'){ askClear=true; render() }
+  else if(a==='clear-no'){ askClear=false; render() }
+  else if(a==='clear-yes'){ note={}; askClear=false; save(); render() }
+});
+app.addEventListener('input',e=>{
+  if(e.target.classList.contains('textans')){ session.answers[session.ids[session.idx]]=e.target.value; save();
+    const done=session.ids.filter(isAns).length;
+    const m=app.querySelector('.topbar .mono'); if(m) m.textContent=statusText();
+    const cb=app.querySelector('[data-act="check"]'); if(cb) cb.disabled=e.target.value==='';
+    const bar=app.querySelector('.topbar .bar>i'); if(bar) bar.style.width=Math.round(done/session.ids.length*100)+'%';
+    const cell=app.querySelector(`.grid button[data-k="${session.idx}"]`); if(cell) cell.classList.toggle('done',e.target.value!=='');
+  }
+});
+app.addEventListener('change',e=>{ if(e.target.id==='opt-shuffle'){ opt.shuffle=e.target.checked; save() } });
+document.addEventListener('keydown',e=>{
+  if(view!=='quiz'||!session) return;
+  const inInput=e.target.tagName==='INPUT';
+  const q=byId(session.ids[session.idx]);
+  const nextOrCheck=()=>{ if(!session.checked[q.id] && isAns(q.id)) check(); else if(session.checked[q.id]){ if(session.idx<session.ids.length-1) go(session.idx+1); else { askSubmit=true; render() } } };
+  if(inInput){ if(e.key==='Enter'){ e.preventDefault(); nextOrCheck() } return }
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==='Enter' && e.target.tagName!=='BUTTON'){ e.preventDefault(); nextOrCheck(); return }
+  if(session.checked[q.id] && /^[1-4oOxX]$/.test(e.key)) return;
+  if(q.t==='mc' && /^[1-4]$/.test(e.key)){ session.answers[q.id]=+e.key-1; save(); render() }
+  else if(q.t==='ox' && /^[oOxX]$/.test(e.key)){ session.answers[q.id]=e.key.toUpperCase(); save(); render() }
+  else if(e.key==='ArrowRight') go(session.idx+1);
+  else if(e.key==='ArrowLeft') go(session.idx-1);
+});
+render();
+</script>
+</body>
+</html>
